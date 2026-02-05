@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Travel Planner</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    margin: 0;
+    background: linear-gradient(135deg, #fdfbfb, #ebedee);
+    min-height: 100vh;
+    padding: 40px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 34px;
+    color: #ff7a18;
+}
+
+.header p {
+    margin-top: 6px;
+    color: #777;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
+}
+
+textarea, select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #ff7a18, #ffb347);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.results {
+    margin-top: 35px;
+}
+
+.plan-card {
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 25px;
+    background: #fff8f0;
+    border: 2px dashed #ffd3a5;
+}
+
+.plan-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.plan-title h3 {
+    margin: 0;
+    color: #ff7a18;
+}
+
+.price {
+    font-weight: 700;
+    color: #333;
+}
+
+.info {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.day-box {
+    margin-top: 18px;
+    background: white;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.day-box h4 {
+    margin: 0 0 8px 0;
+    color: #ff7a18;
+}
+
+.footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: #888;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🌍 Smart Travel Planner</h1>
+        <p>Plan happy journeys, day by day ✨</p>
+    </div>
+
+    <div class="form-group">
+        <label>✍️ Tell us your Fligh Requirement</label>
+        <textarea id="text" rows="3"
+        placeholder="Delhi to Cochin in 10000"></textarea>
+    </div>
+
+
+    <button onclick="generatePlan()">🚀 Find me Flights</button>
+
+    <div class="results" id="output"></div>
+
+    <div class="footer-note">
+        Best Flights Recommended by Us ✈️
+    </div>
+</div>
+<script>
+async function generatePlan() {
+    const output = document.getElementById("output");
+    output.innerHTML = "⏳ Searching best flight options...";
+
+    const userText = document.getElementById("text").value;
+
+    const res = await fetch("http://127.0.0.1:8000/recommend-flight", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            query: userText
+        })
+    });
+
+    const data = await res.json();
+
+    if (!data.recommendations || data.recommendations.length === 0) {
+        output.innerHTML = "❌ No suitable flights found.";
+        return;
+    }
+
+    let html = `
+        <h2 style="color:#ff7a18;">
+            ✈️ Flights from ${data.source} → ${data.destination}
+        </h2>
+    `;
+
+    data.recommendations.forEach((flight, idx) => {
+        const stops =
+            flight.stop_cities.length === 0
+                ? "Direct Flight"
+                : `Via ${flight.stop_cities.join(", ")}`;
+
+        html += `
+        <div class="plan-card">
+            <div class="plan-title">
+                <h3>✈️ Option ${idx + 1}</h3>
+                <div class="price">₹${flight.price}</div>
+            </div>
+
+            <div class="info">
+                🛫 <b>From:</b> ${flight.source_city}<br>
+                🛬 <b>To:</b> ${flight.destination_city}<br>
+                🔁 <b>Route:</b> ${stops}<br>
+                
+            </div>
+        </div>
+        `;
+    });
+
+    output.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
